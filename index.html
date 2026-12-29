@@ -570,7 +570,7 @@ gate.innerHTML='<form style="width:100%;max-width:320px;display:grid;gap:10px"><
 var bar=document.createElement('div');bar.className='no';bar.style.cssText='position:fixed;right:8px;bottom:8px;z-index:50;background:#0b1f9c;color:#fff;border-radius:20px;padding:6px 12px;font-size:12px;cursor:pointer';
 document.body.append(bar,gate);
 var say=function(t){gate.querySelector('p').textContent=t},status=function(t){bar.textContent=t+' · Log out'};
-function auth(type,body){return fetch(U+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error_description||j.msg||'Login failed');tok=j.access_token;ls.setItem('nws-rt',j.refresh_token);return j})})}
+function auth(type,body){return fetch(U+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error('Login failed: '+(j.error_description||j.msg||j.message||j.error_code||'no reason given')+' ('+r.status+')');tok=j.access_token;ls.setItem('nws-rt',j.refresh_token);return j})})}
 function api(q,opt,again){opt=opt||{};opt.headers={apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json',Prefer:'return=representation'};
 return fetch(U+'/rest/v1/app_state?id=eq.1'+q,opt).then(function(r){if(r.status===401&&!again)return auth('refresh_token',{refresh_token:ls.getItem('nws-rt')}).then(function(){return api(q,opt,true)});if(!r.ok)throw new Error('Database error '+r.status+'. Did you run the SQL?');return r.json()})}
 function mark(d){dirty=d;ls.setItem('nws-dirty',d?'1':'0')}
