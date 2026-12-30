@@ -644,9 +644,14 @@ var rr=render;render=function(){if(tab!=='Reminders')return rr();tab='Announceme
 var bs=studentsV;studentsV=function(){return `<div class='card'><input placeholder='Search student by name or class' style='width:100%' oninput="var q=this.value.toLowerCase();document.querySelectorAll('#app tr').forEach(function(r,i){if(r.querySelector('td'))r.hidden=r.textContent.toLowerCase().indexOf(q)<0})"></div>`+bs()};
 TABS.splice(TABS.indexOf('Grades'),0,'Scores','Remarks');
 gradesV=function(){var h=baseE();return h.slice(h.indexOf(rubricPicker()))};
+var RO={conduct:['Excellent','Very good','Good','Satisfactory','Needs improvement'],
+attitude:['Hardworking','Respectful','Cooperative','Attentive','Needs to be more serious','Needs to be punctual'],
+interest:['Reading','Mathematics','Science','Creative arts','Sports','Music and dance','ICT'],
+teacher:['Excellent performance. Keep it up.','Very good work. Aim higher.','Good performance. There is room for improvement.','Average performance. Must work harder.','Needs extra help and support at home.','Has improved this term. Keep going.'],
+head:['An excellent result. Congratulations.','A very good result. Keep it up.','A good result. Aim higher next term.','Fair result. More effort is needed.','Please see the headteacher about this result.','Promising. Stay focused.']};
 function remarksV(){var l=S.students.filter(s=>s.classId===selClass);
-return `<div class='card'><h2>Remarks</h2><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select></div>`+(l.length?l.map(s=>{var pr=S.profile[s.id]||{},f=(k,t)=>`<label>${t}<input style='width:100%' value="${esc(pr[k]||'')}" onchange='setProf("${s.id}","${k}",this.value)'></label>`,a=(t,v,c)=>`<label>${t}<textarea rows='2' style='width:100%' onchange='${c}'>${esc(v||'')}</textarea></label>`;
-return `<div class='card'><h3>${esc(s.name)}</h3>${f('conduct','Conduct')}${f('attitude','Attitude')}${f('interest','Interest')}${a('Class teacher’s remarks',(S.remarks||{})[s.id],`setRemark("${s.id}",this.value)`)}${a('Headteacher’s remarks',pr.head,`setProf("${s.id}","head",this.value)`)}</div>`}).join(''):`<div class='card'><p>Choose a class with students.</p></div>`)}
+return `<div class='card'><h2>Remarks</h2><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select></div>`+(l.length?l.map(s=>{var pr=S.profile[s.id]||{},sel=(t,o,v,c)=>`<label>${t}<select style='width:100%' onchange='${c}'><option value=''>Choose</option>${(v&&o.indexOf(v)<0?[v].concat(o):o).map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select></label>`,f=(k,t)=>sel(t,RO[k],pr[k],`setProf("${s.id}","${k}",this.value)`);
+return `<div class='card'><h3>${esc(s.name)}</h3>${f('conduct','Conduct')}${f('attitude','Attitude')}${f('interest','Interest')}${sel('Class teacher’s remarks',RO.teacher,(S.remarks||{})[s.id],`setRemark("${s.id}",this.value)`)}${sel('Headteacher’s remarks',RO.head,pr.head,`setProf("${s.id}","head",this.value)`)}</div>`}).join(''):`<div class='card'><p>Choose a class with students.</p></div>`)}
 var sr=render;render=function(){var t=tab;if(t!=='Scores'&&t!=='Remarks')return sr();tab='Announcements';sr();tab=t;document.getElementById('app').innerHTML=t==='Scores'?baseG():remarksV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent===t?'on':''})};
 TABS.splice(TABS.indexOf('Reminders')+1,0,'Receipts');
 var qd=dash;dash=function(){var top=S.students.map(s=>({s:s,a:studentAvg(s.id)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a).slice(0,5);
@@ -665,6 +670,8 @@ var cr=l.map(s=>{var days=0,pd=0,amt=0;Object.keys(S.att).forEach(k=>{if(S.att[k
 return `<div class='card'><h2>School fees broadsheet</h2>${table(['Student','Bill GH₵','Paid GH₵','Balance GH₵'],fr)}</div><div class='card'><h2>Canteen broadsheet</h2>${table(['Student','Days present','Days paid','Days owing','Paid GH₵','Owing GH₵'],cr)}</div>`}
 var bb=broadV;broadV=function(){return bb()+moneyBroad()};
 if(document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty('--wm','url('+document.getElementById('lg').src+')');
+var ch=cardHTML;cardHTML=function(s){return ch(s).replace(/<input([^>]*)>/g,function(m,a){var v=(a.match(/value='([^']*)'/)||[])[1]||'';if(!v&&a.indexOf("'gender\\")>-1||!v&&a.indexOf('"gender"')>-1)v=esc(s.gender||'');return '<span>'+(v||'—')+'</span>'}).replace(/<textarea[^>]*>([\s\S]*?)<\/textarea>/g,function(m,v){return '<p style="min-height:22px;border-bottom:1px solid #dce5f7">'+(v||'—')+'</p>'})};
+var rv=remarksV;remarksV=function(){var h=rv();S.students.filter(s=>s.classId===selClass).forEach(s=>{var pr=S.profile[s.id]||{},f=(k,t)=>`<label>${t}<input style='width:100%' value="${esc(pr[k]||'')}" onchange='setProf("${s.id}","${k}",this.value)'></label>`;h=h.replace('<h3>'+esc(s.name)+'</h3>',()=>'<h3>'+esc(s.name)+'</h3>'+f('sid','Student ID')+f('promoted','Promoted to'))});return h};
 load();ensure();if(!S.logo)S.logo=document.getElementById('lg').src;render();
 </script>
 <script>
