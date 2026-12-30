@@ -70,6 +70,28 @@ nav::after{content:"";display:block;margin:auto auto 8px;width:100%;max-width:11
 #gate .sh input{width:auto}#gate button{padding:12px;background:#0b1f9c;color:#fff;border:0;border-radius:10px;font-weight:700}
 </style>
 <style>
+@keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
+@keyframes grow{from{width:0}}
+@keyframes flow{50%{background-position:100% 50%}}
+.dc,.kpi>div,.qa button{animation:pop .5s ease both}
+.dc:nth-child(2),.kpi>div:nth-child(2),.qa button:nth-child(2){animation-delay:.08s}
+.dc:nth-child(3),.kpi>div:nth-child(3),.qa button:nth-child(3){animation-delay:.16s}
+.dc:nth-child(n+4),.qa button:nth-child(4){animation-delay:.24s}
+.pb i{animation:grow 1.2s ease}
+header{background-size:200% 200%!important;animation:flow 10s ease infinite}
+#gate form{animation:pop .7s ease}#gate{background-size:200% 200%;animation:flow 12s ease infinite}
+nav button,.qa button,.btn,#gate button{transition:transform .2s,background .2s}
+nav button:hover{transform:translateX(5px)}.qa button:hover,.btn:hover{transform:translateY(-3px)}button:active{transform:scale(.95)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<style>
+.qa{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.qa button{border:0;border-radius:999px;padding:11px 18px;background:#fff;color:#0b1f9c;font-weight:700;box-shadow:0 4px 14px #0b1f9c26;cursor:pointer}
+#app>*{animation:up .3s ease}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+#app tr:hover td{background:#eef4ff}
+input,select,textarea{border-radius:10px!important}
+</style>
+<style>
 body{font-family:"Segoe UI",system-ui,sans-serif}
 .card,.dc{border-radius:18px!important;box-shadow:0 8px 24px #0b1f9c14!important;border-color:#e4ebfa}
 .dc{transition:transform .15s}.dc:hover{transform:translateY(-3px)}
@@ -378,7 +400,7 @@ function cardHTML(s){
  var head=`<div style='background:#2b3a4f;color:#fff;padding:14px;border-radius:10px 10px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between'><div>${S.logo?`<img src='${S.logo}' alt='' style='height:64px;border-radius:50%'>`:''}</div><div style='text-align:center'><div style='font-size:22px;font-weight:700'>${esc(S.school||'School name')}</div><div style='font-size:12px;opacity:.85'>${esc(S.contact||'')}</div></div><div style='text-align:center'>${pr.photo?`<img src='${pr.photo}' alt='' style='height:64px;border-radius:8px'>`:''}<label class='noprint' style='font-size:11px;display:block'>Photo<input type='file' accept='image/*' onchange='pickImg(this,d=>{setProf(\"${s.id}\",\"photo\",d);render()})'></label></div></div><div style='height:8px;background:#d98a3d'></div>`;
  return `<div class='card rc' style='padding:0;overflow:hidden'>${head}<div style='padding:14px'><h2 style='text-align:center;font-size:20px;margin:6px 0 2px'>TERMINAL REPORT CARD</h2><p style='text-align:center;margin:0 0 12px;color:var(--muted)'>${esc(S.period.year)} | ${esc(S.period.term)} | ${term?'End of Term':esc((S.exams.find(e=>e.id===rExam)||{}).name||'')}</p>`
  +`<div style='${g};border:1px solid var(--line);border-radius:10px;padding:10px'><div><b>STUDENT</b> ${esc(s.name)}</div><div><b>STUDENT ID</b> ${inp('sid','ID number')}</div><div><b>GENDER</b> ${inp('gender','Gender')}</div><div><b>ACADEMIC YEAR</b> ${esc(S.period.year)}</div><div><b>TERM</b> ${esc(S.period.term)}</div><div><b>CLASS</b> ${esc(cname(s.classId))}</div></div>`
- +`<div class='scroll'><table><tr><th ${th}>SUBJECT</th><th ${th}>CLASS 50%</th><th ${th}>EXAM 50%</th><th ${th}>TOTAL</th><th ${th}>GRADE</th><th ${th}>REMARKS</th><th ${th}>POSITION</th></tr>${trs||`<tr><td colspan='7' class='empty'>No scores for this period yet. Add class tests and an End of Term exam.</td></tr>`}</table></div>`
+ +`<div class='scroll'><table><tr><th ${th}>SUBJECT</th><th ${th}>CA 30%</th><th ${th}>EXAM 70%</th><th ${th}>TOTAL</th><th ${th}>GRADE</th><th ${th}>REMARKS</th><th ${th}>POSITION</th></tr>${trs||`<tr><td colspan='7' class='empty'>No scores for this period yet. Add class tests and an End of Term exam.</td></tr>`}</table></div>`
  +`<div class='row' style='justify-content:space-between;background:var(--bg);padding:10px;border-radius:8px;margin:10px 0'><b>BEST SIX AGGREGATE: ${agg}</b><b>POSITION: ${pos}</b><b>NO. ON ROLL: ${td.n}</b><span><b>PROMOTED TO:</b> ${inp('promoted','\u2014')}</span></div>`
  +`<div class='row' style='align-items:stretch'>${box('PERSONALITY',`<div>Attitude: ${inp('attitude','Attitude')}</div><div>Conduct: ${inp('conduct','Conduct')}</div><div>Interest: ${inp('interest','Interest')}</div>`)}${box('ATTENDANCE',`<div>Total attendance: <b>${keys.length}</b></div><div>Days attended: <b>${p}/${keys.length}</b></div><div>Days late: <b>${lateOf(s.id,s.classId)}</b></div><div>Attendance: <b>${keys.length?Math.round(p/keys.length*1000)/10:0}%</b></div>`)}${box('TERM DATES',`<div>Vacation date: <b>${esc(S.period.vacation||'\u2014')}</b></div><div>Next term begins: <b>${esc(S.period.next||'\u2014')}</b></div>`)}</div>`
  +`<textarea rows='3' style='margin-top:14px' oninput='setRemark(\"${s.id}\",this.value)' placeholder='Form master\u2019s remarks'>${esc((S.remarks||{})[s.id]||'')}</textarea>`
@@ -515,19 +537,19 @@ function gradesV(){
  var sc=S.subjects.length?`<select onchange='selSubject=this.value;render()'>${opts(S.subjects.map(x=>({id:x.name,name:x.name})),selSubject,'Choose subject')}</select>`:`<input placeholder='Subject' value='${esc(selSubject)}' onchange='selSubject=this.value;render()'>`;
  var ready=selClass&&ex&&selSubject,f=v=>v===undefined?'\u2014':v;
  var cell=(s,g,k,max)=>`<td><input type='number' min='0' max='${max}' step='any' data-sid='${s.id}' data-k='${k}' value='${g[k]===undefined?'':g[k]}' style='width:72px;flex:none'></td>`;
- var rows=list.map(s=>{var g=S.grades.find(x=>x.studentId===s.id&&x.examId===gExam&&x.subject===selSubject)||{};return `<tr><td>${esc(s.name)}</td>`+(eot?cell(s,g,'hw',15)+cell(s,g,'ex',15)+cell(s,g,'pw',15)+cell(s,g,'ct',15)+cell(s,g,'exam',100)+`<td>${f(g.assess)}</td><td>${f(g.exam70)}</td>`:cell(s,g,'exam',100))+`<td>${f(g.score)}</td></tr>`});
- var head=eot?['Student','Homework /15','Exercise /15','Project /15','Class test /15','Exam /100','Assess /30','Exam /70','Total']:['Student','Exam /100','Total'];
+ var rows=list.map(s=>{var g=S.grades.find(x=>x.studentId===s.id&&x.examId===gExam&&x.subject===selSubject)||{};return `<tr><td>${esc(s.name)}</td>`+(eot?cell(s,g,'pw',15)+cell(s,g,'gw',15)+cell(s,g,'exam',100)+`<td>${f(g.assess)}</td><td>${f(g.exam70)}</td>`:cell(s,g,'exam',100))+`<td>${f(g.score)}</td></tr>`});
+ var head=eot?['Student','Project /15','Group work /15','Exam /100','CA /30','Exam /70','Total']:['Student','Exam /100','Total'];
  return `<div class='card'><h2>Enter scores</h2><div class='row'><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select><select onchange='gExam=this.value;render()'>${opts(S.exams,gExam,'Choose exam')}</select>${sc}</div>`+(ready?table(head,rows)+`<p><button class='btn' onclick='saveGrades()'>Save scores</button><span class='msg'>${esc(msg)}</span></p>`:`<div class='empty'>${S.exams.length?'Choose a class, exam and subject.':'Create an exam in the Exams tab first.'}</div>`)+`</div>`
 }
 function saveGrades(){
  var ex=S.exams.find(e=>e.id===gExam);if(!ex||!selSubject)return;
- var rows={},n=0,eot=ex.type==='End of Term',lim={hw:15,ex:15,pw:15,ct:15,exam:100};
+ var rows={},n=0,eot=ex.type==='End of Term',lim={pw:15,gw:15,exam:100};
  document.querySelectorAll('input[data-sid]').forEach(i=>{var id=i.dataset.sid;(rows[id]=rows[id]||{})[i.dataset.k]=i.value});
  Object.keys(rows).forEach(id=>{
   var r=rows[id];if(Object.keys(r).every(k=>r[k]===''))return;
   var v={};Object.keys(r).forEach(k=>{v[k]=Math.max(0,Math.min(lim[k],Number(r[k])||0))});
   var rec={id:uid(),studentId:id,subject:selSubject,examId:gExam};
-  if(eot){rec.hw=v.hw||0;rec.ex=v.ex||0;rec.pw=v.pw||0;rec.ct=v.ct||0;rec.exam=v.exam||0;rec.assess=r1((rec.hw+rec.ex+rec.pw+rec.ct)/2);rec.exam70=r1(rec.exam*0.7);rec.score=r1(rec.assess+rec.exam70)}
+  if(eot){rec.pw=v.pw||0;rec.gw=v.gw||0;rec.exam=v.exam||0;rec.assess=r1(rec.pw+rec.gw);rec.exam70=r1(rec.exam*0.7);rec.score=r1(rec.assess+rec.exam70)}
   else{rec.exam=v.exam||0;rec.score=rec.exam}
   S.grades=S.grades.filter(g=>!(g.studentId===id&&g.examId===gExam&&g.subject===selSubject));S.grades.push(rec);n++
  });
@@ -612,6 +634,21 @@ return `<tr><td>${esc(s.name)}<br><small>${esc(cname(s.classId))}</small></td><t
 return `<div class='card'><h2>Parent reminders</h2>${rows.length?table(['Student','Fees GH₵','Canteen GH₵','Remind'],rows):'<p>No one owes anything.</p>'}</div>`}
 var rr=render;render=function(){if(tab!=='Reminders')return rr();tab='Announcements';rr();tab='Reminders';document.getElementById('app').innerHTML=remV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent==='Reminders'?'on':''})};
 var bs=studentsV;studentsV=function(){return `<div class='card'><input placeholder='Search student by name or class' style='width:100%' oninput="var q=this.value.toLowerCase();document.querySelectorAll('#app tr').forEach(function(r,i){if(r.querySelector('td'))r.hidden=r.textContent.toLowerCase().indexOf(q)<0})"></div>`+bs()};
+TABS.splice(TABS.indexOf('Grades'),0,'Scores','Remarks');
+gradesV=function(){var h=baseE();return h.slice(h.indexOf(rubricPicker()))};
+function remarksV(){var l=S.students.filter(s=>s.classId===selClass);
+return `<div class='card'><h2>Remarks</h2><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select>`+(l.length?l.map(s=>`<p><b>${esc(s.name)}</b><textarea rows='2' style='width:100%' placeholder='Teacher’s remark' onchange='setRemark("${s.id}",this.value)'>${esc((S.remarks||{})[s.id]||'')}</textarea></p>`).join(''):'<p>Choose a class with students.</p>')+'</div>'}
+var sr=render;render=function(){var t=tab;if(t!=='Scores'&&t!=='Remarks')return sr();tab='Announcements';sr();tab=t;document.getElementById('app').innerHTML=t==='Scores'?baseG():remarksV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent===t?'on':''})};
+TABS.splice(TABS.indexOf('Reminders')+1,0,'Receipts');
+var qd=dash;dash=function(){var top=S.students.map(s=>({s:s,a:studentAvg(s.id)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a).slice(0,5);
+return `<div class='qa'>${[['Students','＋ Add student'],['Attendance','Mark attendance'],['Scores','Enter scores'],['Reminders','Remind parents']].map(q=>`<button onclick="go('${q[0]}')">${q[1]}</button>`).join('')}</div>`+qd()+(top.length?`<div class='card'><h2 class='sec'>Top students</h2>${table(['Position','Student','Average'],top.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.s.name)}</td><td>${x.a}</td></tr>`))}</div>`:'')};
+function pays(){return S.fees.filter(f=>f.type==='Payment')}
+function receiptsV(){var rows=pays().map((f,i)=>{var s=S.students.find(x=>x.id===f.studentId);return s?`<tr><td>${i+1}</td><td>${esc(s.name)}</td><td>${f.amount.toFixed(2)}</td><td><button class='btn' onclick='receipt(${i})'>Print</button></td></tr>`:''}).filter(Boolean).reverse();
+return `<div class='card'><h2>Fee receipts</h2>${rows.length?table(['No.','Student','GH₵',''],rows):'<p>Record a payment under Fees first.</p>'}</div>`}
+function receipt(i){var f=pays()[i],s=S.students.find(x=>x.id===f.studentId),w=open('','_blank');if(!w)return alert('Allow pop-ups to print receipts.');
+w.document.write(`<title>Receipt ${i+1}</title><body style='font:16px system-ui;max-width:360px;margin:20px auto;text-align:center'><img src='${document.getElementById('lg').src}' width='80'><h2>NEW WORLD SCHOOL</h2><i>Education, the Best Legacy</i><hr><p>Receipt No. ${i+1}${f.date?' · '+esc(f.date):''}</p><p>Received for <b>${esc(s.name)}</b><br>${esc(cname(s.classId))}</p><h1>GH₵${f.amount.toFixed(2)}</h1><p>Balance: GH₵${bal(s.id).toFixed(2)}</p><br><p>Signature: ____________</p></body>`);w.document.close();w.focus();w.print()}
+var rc=render;render=function(){if(tab!=='Receipts')return rc();tab='Announcements';rc();tab='Receipts';document.getElementById('app').innerHTML=receiptsV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent==='Receipts'?'on':''})};
+var cr=render,seen='';render=function(){cr();if(tab==='Dashboard'&&seen!=='Dashboard'&&window.requestAnimationFrame&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('.dc b,.kpi b').forEach(function(b){var m=b.textContent.match(/^(\D*)(\d+(\.\d+)?)(\D*)$/);if(!m)return;var end=+m[2],d=m[3]?m[3].length-1:0,t0=null;requestAnimationFrame(function step(t){t0=t0||t;var k=Math.min(1,(t-t0)/900);b.textContent=m[1]+(end*k).toFixed(d)+m[4];if(k<1)requestAnimationFrame(step)})})}seen=tab};
 load();ensure();if(!S.logo)S.logo=document.getElementById('lg').src;render();
 </script>
 <script>
