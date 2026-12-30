@@ -70,6 +70,14 @@ nav::after{content:"";display:block;margin:auto auto 8px;width:100%;max-width:11
 #gate .sh input{width:auto}#gate button{padding:12px;background:#0b1f9c;color:#fff;border:0;border-radius:10px;font-weight:700}
 </style>
 <style>
+body::after,#gate::after{content:"";position:fixed;inset:0;background:var(--wm) center/min(70vw,480px) no-repeat;opacity:.07;pointer-events:none;z-index:40}
+.rc{border-radius:20px!important;background:#fff!important;color:#14203a}
+.rc .wm{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%);width:70%;max-width:420px;opacity:.08;pointer-events:none;z-index:2}
+.rc table td{border-bottom:1px solid #dce5f7;padding:8px}.rc tr:nth-child(odd) td{background:#0b1f9c08}
+.rc input,.rc textarea{border:0!important;border-bottom:1px dashed #9db0d8!important;border-radius:0!important;background:transparent!important;color:#14203a}
+@media print{body::after{display:none}.rc,.rc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+<style>
 @keyframes pop{from{opacity:0;transform:translateY(18px) scale(.96)}}
 @keyframes grow{from{width:0}}
 @keyframes flow{50%{background-position:100% 50%}}
@@ -388,7 +396,7 @@ function cardHTML(s){
  var td=termData(s.classId),term=!rExam,rows=[],pos='\u2014',c=S.classes.find(x=>x.id===s.classId),pr=S.profile[s.id]||{};
  if(term){td.subs.forEach(k=>{var r=td.by[s.id][k];if(r)rows.push({k:k,c:r.c,e:r.e,t:r.t,pos:r.pos})});var rk=td.rank[s.id];if(rk)pos=ord(rk.pos)}
  else{var sub={};S.grades.filter(g=>g.studentId===s.id&&g.examId===rExam).forEach(g=>{(sub[g.subject]=sub[g.subject]||[]).push(g.score)});Object.keys(sub).sort().forEach(k=>rows.push({k:k,c:null,e:null,t:avg(sub[k]),pos:null}));var me=classRows(s.classId,rExam).rows.find(r=>r.s.id===s.id);if(me&&me.n)pos=ord(me.pos)}
- var f=v=>v===null||v===undefined?'\u2014':v,th="style='background:#3f6f8c;color:#fff;text-align:left'";
+ var f=v=>v===null||v===undefined?'\u2014':v,th="style='background:#0b1f9c;color:#fff;text-align:left'";
  var trs=rows.map(r=>`<tr><td>${esc(r.k.toUpperCase())}</td><td>${f(r.c)}</td><td>${f(r.e)}</td><td>${f(r.t)}</td><td>${letter(r.t)}</td><td>${esc(remarkFor(r.t).toUpperCase())}</td><td>${r.pos?ord(r.pos):'\u2014'}</td></tr>`).join('');
  var nums=rows.map(r=>Number(letter(r.t))).filter(n=>!isNaN(n)).sort((a,b)=>a-b);
  var agg=nums.length>=6?nums.slice(0,6).reduce((a,b)=>a+b,0):'\u2014';
@@ -398,13 +406,13 @@ function cardHTML(s){
  var box=(t,b)=>`<div style='flex:1 1 200px;border:1px solid var(--line);border-radius:10px;padding:10px'><div style='text-align:center;font-weight:600;background:var(--bg);border-radius:6px;padding:4px;margin-bottom:8px'>${t}</div>${b}</div>`;
  var g='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px';
  var head=`<div style='background:#2b3a4f;color:#fff;padding:14px;border-radius:10px 10px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between'><div>${S.logo?`<img src='${S.logo}' alt='' style='height:64px;border-radius:50%'>`:''}</div><div style='text-align:center'><div style='font-size:22px;font-weight:700'>${esc(S.school||'School name')}</div><div style='font-size:12px;opacity:.85'>${esc(S.contact||'')}</div></div><div style='text-align:center'>${pr.photo?`<img src='${pr.photo}' alt='' style='height:64px;border-radius:8px'>`:''}<label class='noprint' style='font-size:11px;display:block'>Photo<input type='file' accept='image/*' onchange='pickImg(this,d=>{setProf(\"${s.id}\",\"photo\",d);render()})'></label></div></div><div style='height:8px;background:#d98a3d'></div>`;
- return `<div class='card rc' style='padding:0;overflow:hidden'>${head}<div style='padding:14px'><h2 style='text-align:center;font-size:20px;margin:6px 0 2px'>TERMINAL REPORT CARD</h2><p style='text-align:center;margin:0 0 12px;color:var(--muted)'>${esc(S.period.year)} | ${esc(S.period.term)} | ${term?'End of Term':esc((S.exams.find(e=>e.id===rExam)||{}).name||'')}</p>`
+ return `<div class='card rc' style='padding:0;overflow:hidden;position:relative'><img class='wm' src='${S.logo||''}' alt=''>${head}<div style='padding:14px'><h2 style='text-align:center;font-size:20px;margin:6px 0 2px'>TERMINAL REPORT CARD</h2><p style='text-align:center;margin:0 0 12px;color:var(--muted)'>${esc(S.period.year)} | ${esc(S.period.term)} | ${term?'End of Term':esc((S.exams.find(e=>e.id===rExam)||{}).name||'')}</p>`
  +`<div style='${g};border:1px solid var(--line);border-radius:10px;padding:10px'><div><b>STUDENT</b> ${esc(s.name)}</div><div><b>STUDENT ID</b> ${inp('sid','ID number')}</div><div><b>GENDER</b> ${inp('gender','Gender')}</div><div><b>ACADEMIC YEAR</b> ${esc(S.period.year)}</div><div><b>TERM</b> ${esc(S.period.term)}</div><div><b>CLASS</b> ${esc(cname(s.classId))}</div></div>`
  +`<div class='scroll'><table><tr><th ${th}>SUBJECT</th><th ${th}>CA 30%</th><th ${th}>EXAM 70%</th><th ${th}>TOTAL</th><th ${th}>GRADE</th><th ${th}>REMARKS</th><th ${th}>POSITION</th></tr>${trs||`<tr><td colspan='7' class='empty'>No scores for this period yet. Add class tests and an End of Term exam.</td></tr>`}</table></div>`
  +`<div class='row' style='justify-content:space-between;background:var(--bg);padding:10px;border-radius:8px;margin:10px 0'><b>BEST SIX AGGREGATE: ${agg}</b><b>POSITION: ${pos}</b><b>NO. ON ROLL: ${td.n}</b><span><b>PROMOTED TO:</b> ${inp('promoted','\u2014')}</span></div>`
  +`<div class='row' style='align-items:stretch'>${box('PERSONALITY',`<div>Attitude: ${inp('attitude','Attitude')}</div><div>Conduct: ${inp('conduct','Conduct')}</div><div>Interest: ${inp('interest','Interest')}</div>`)}${box('ATTENDANCE',`<div>Total attendance: <b>${keys.length}</b></div><div>Days attended: <b>${p}/${keys.length}</b></div><div>Days late: <b>${lateOf(s.id,s.classId)}</b></div><div>Attendance: <b>${keys.length?Math.round(p/keys.length*1000)/10:0}%</b></div>`)}${box('TERM DATES',`<div>Vacation date: <b>${esc(S.period.vacation||'\u2014')}</b></div><div>Next term begins: <b>${esc(S.period.next||'\u2014')}</b></div>`)}</div>`
- +`<textarea rows='3' style='margin-top:14px' oninput='setRemark(\"${s.id}\",this.value)' placeholder='Form master\u2019s remarks'>${esc((S.remarks||{})[s.id]||'')}</textarea>`
- +`<div class='row' style='justify-content:space-between;margin-top:26px;border-top:1px solid var(--text);padding-top:4px'><span>Form Master\u2019s Remarks</span><b>${esc(c?tname(c.teacherId).toUpperCase():'')}</b></div></div></div>`
+ +`<textarea rows='3' style='margin-top:14px' oninput='setRemark(\"${s.id}\",this.value)' placeholder='Class teacher\u2019s remarks'>${esc((S.remarks||{})[s.id]||'')}</textarea><p><b>Headteacher\u2019s Remarks</b></p><textarea rows='3' oninput='setProf(\"${s.id}\",\"head\",this.value)' placeholder='Headteacher\u2019s remarks'>${esc(pr.head||'')}</textarea>`
+ +`<div class='row' style='justify-content:space-between;margin-top:26px;border-top:1px solid var(--text);padding-top:4px'><span>Class Teacher\u2019s name and signature</span><b>${esc(c?tname(c.teacherId).toUpperCase():'')}</b></div></div></div>`
 }
 var pcClass='',pcDest='',pcMsg='',pcUndo=null,kClass='',kStu='',LV=['Beginning','Developing','Proficient','Advanced'];
 function rl(){return S.rules=S.rules||{minAvg:40,minCore:40,maxAgg:0,core:[]}}
@@ -447,14 +455,14 @@ function setKgI(id,i,v){S.kgr=S.kgr||{};(S.kgr[id]=S.kgr[id]||{})[kd()[i]]=v;sav
 function setKgN(id,v){S.kgn=S.kgn||{};S.kgn[id]=v;save()}
 function bannerHTML(s){
  var pr=S.profile[s.id]||{};
- return `<div style='background:#2b3a4f;color:#fff;padding:14px;border-radius:10px 10px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between'><div>${S.logo?`<img src='${S.logo}' alt='' style='height:64px;border-radius:50%'>`:''}</div><div style='text-align:center'><div style='font-size:22px;font-weight:700'>${esc(S.school||'School name')}</div><div style='font-size:12px;opacity:.85'>${esc(S.contact||'')}</div></div><div style='text-align:center'>${pr.photo?`<img src='${pr.photo}' alt='' style='height:64px;border-radius:8px'>`:''}<label class='noprint' style='font-size:11px;display:block'>Photo<input type='file' accept='image/*' onchange='pickImg(this,d=>{setProf(\"${s.id}\",\"photo\",d);render()})'></label></div></div><div style='height:8px;background:#d98a3d'></div>`
+ return `<div style='background:linear-gradient(110deg,#07136b,#1a5bd6);border-bottom:5px solid #19b5ff;color:#fff;padding:18px;border-radius:10px 10px 0 0;display:flex;gap:12px;align-items:center;justify-content:space-between'><div>${S.logo?`<img src='${S.logo}' alt='' style='height:64px;border-radius:50%'>`:''}</div><div style='text-align:center'><div style='font-size:22px;font-weight:700'>${esc(S.school||'School name')}</div><div style='font-size:12px;opacity:.85'>${esc(S.contact||'')}</div></div><div style='text-align:center'>${pr.photo?`<img src='${pr.photo}' alt='' style='height:64px;border-radius:8px'>`:''}<label class='noprint' style='font-size:11px;display:block'>Photo<input type='file' accept='image/*' onchange='pickImg(this,d=>{setProf(\"${s.id}\",\"photo\",d);render()})'></label></div></div><div style='height:8px;background:#d98a3d'></div>`
 }
 function kgCard(s){
  var r=(S.kgr||{})[s.id]||{},pr=S.profile[s.id]||{},c=S.classes.find(x=>x.id===s.classId),keys=Object.keys(S.att).filter(k=>k.split('|')[1]===s.classId),p=0;
  keys.forEach(k=>{if(S.att[k][s.id]==='P')p++});
  var rows=kd().map((d,i)=>`<tr><td>${esc(d)}</td><td><select onchange='setKgI(\"${s.id}\",${i},this.value)'><option value=''>Not rated</option>${LV.map(l=>`<option${r[d]===l?' selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('');
  var inp=(k,w)=>`<input value='${esc(pr[k]||'')}' placeholder='${w}' oninput='setProf(\"${s.id}\",\"${k}\",this.value)'>`;
- var th="style='background:#3f6f8c;color:#fff;text-align:left'";
+ var th="style='background:#0b1f9c;color:#fff;text-align:left'";
  return `<div class='card rc' style='padding:0;overflow:hidden'>${bannerHTML(s)}<div style='padding:14px'><h2 style='text-align:center;font-size:20px;margin:6px 0 2px'>KG DEVELOPMENT REPORT</h2><p style='text-align:center;margin:0 0 12px;color:var(--muted)'>${esc(S.period.year)} | ${esc(S.period.term)}</p>`
  +`<div style='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px 14px;border:1px solid var(--line);border-radius:10px;padding:10px'><div><b>LEARNER</b> ${esc(s.name)}</div><div><b>ID</b> ${inp('sid','ID number')}</div><div><b>GENDER</b> ${inp('gender','Gender')}</div><div><b>CLASS</b> ${esc(cname(s.classId))}</div></div>`
  +`<div class='scroll'><table><tr><th ${th}>LEARNING AREA</th><th ${th}>PROFICIENCY</th></tr>${rows}</table></div><p class='empty' style='font-size:12px'>Key: ${LV.join(' \u00b7 ')}</p>`
@@ -637,7 +645,8 @@ var bs=studentsV;studentsV=function(){return `<div class='card'><input placehold
 TABS.splice(TABS.indexOf('Grades'),0,'Scores','Remarks');
 gradesV=function(){var h=baseE();return h.slice(h.indexOf(rubricPicker()))};
 function remarksV(){var l=S.students.filter(s=>s.classId===selClass);
-return `<div class='card'><h2>Remarks</h2><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select>`+(l.length?l.map(s=>`<p><b>${esc(s.name)}</b><textarea rows='2' style='width:100%' placeholder='Teacher’s remark' onchange='setRemark("${s.id}",this.value)'>${esc((S.remarks||{})[s.id]||'')}</textarea></p>`).join(''):'<p>Choose a class with students.</p>')+'</div>'}
+return `<div class='card'><h2>Remarks</h2><select onchange='selClass=this.value;render()'>${opts(S.classes,selClass,'Choose class')}</select></div>`+(l.length?l.map(s=>{var pr=S.profile[s.id]||{},f=(k,t)=>`<label>${t}<input style='width:100%' value="${esc(pr[k]||'')}" onchange='setProf("${s.id}","${k}",this.value)'></label>`,a=(t,v,c)=>`<label>${t}<textarea rows='2' style='width:100%' onchange='${c}'>${esc(v||'')}</textarea></label>`;
+return `<div class='card'><h3>${esc(s.name)}</h3>${f('conduct','Conduct')}${f('attitude','Attitude')}${f('interest','Interest')}${a('Class teacher’s remarks',(S.remarks||{})[s.id],`setRemark("${s.id}",this.value)`)}${a('Headteacher’s remarks',pr.head,`setProf("${s.id}","head",this.value)`)}</div>`}).join(''):`<div class='card'><p>Choose a class with students.</p></div>`)}
 var sr=render;render=function(){var t=tab;if(t!=='Scores'&&t!=='Remarks')return sr();tab='Announcements';sr();tab=t;document.getElementById('app').innerHTML=t==='Scores'?baseG():remarksV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent===t?'on':''})};
 TABS.splice(TABS.indexOf('Reminders')+1,0,'Receipts');
 var qd=dash;dash=function(){var top=S.students.map(s=>({s:s,a:studentAvg(s.id)})).filter(x=>x.a!==null).sort((a,b)=>b.a-a.a).slice(0,5);
@@ -649,6 +658,13 @@ function receipt(i){var f=pays()[i],s=S.students.find(x=>x.id===f.studentId),w=o
 w.document.write(`<title>Receipt ${i+1}</title><body style='font:16px system-ui;max-width:360px;margin:20px auto;text-align:center'><img src='${document.getElementById('lg').src}' width='80'><h2>NEW WORLD SCHOOL</h2><i>Education, the Best Legacy</i><hr><p>Receipt No. ${i+1}${f.date?' · '+esc(f.date):''}</p><p>Received for <b>${esc(s.name)}</b><br>${esc(cname(s.classId))}</p><h1>GH₵${f.amount.toFixed(2)}</h1><p>Balance: GH₵${bal(s.id).toFixed(2)}</p><br><p>Signature: ____________</p></body>`);w.document.close();w.focus();w.print()}
 var rc=render;render=function(){if(tab!=='Receipts')return rc();tab='Announcements';rc();tab='Receipts';document.getElementById('app').innerHTML=receiptsV();document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent==='Receipts'?'on':''})};
 var cr=render,seen='';render=function(){cr();if(tab==='Dashboard'&&seen!=='Dashboard'&&window.requestAnimationFrame&&!matchMedia('(prefers-reduced-motion:reduce)').matches){document.querySelectorAll('.dc b,.kpi b').forEach(function(b){var m=b.textContent.match(/^(\D*)(\d+(\.\d+)?)(\D*)$/);if(!m)return;var end=+m[2],d=m[3]?m[3].length-1:0,t0=null;requestAnimationFrame(function step(t){t0=t0||t;var k=Math.min(1,(t-t0)/900);b.textContent=m[1]+(end*k).toFixed(d)+m[4];if(k<1)requestAnimationFrame(step)})})}seen=tab};
+function moneyBroad(){var l=S.students.filter(s=>s.classId===bClass).sort(byName);if(!l.length)return '';
+var sum=(id,t)=>S.fees.filter(f=>f.studentId===id&&(f.type==='Payment')===t).reduce((n,f)=>n+f.amount,0);
+var fr=l.map(s=>`<tr><td>${esc(s.name)}</td><td>${sum(s.id,false).toFixed(2)}</td><td>${sum(s.id,true).toFixed(2)}</td><td>${bal(s.id).toFixed(2)}</td></tr>`);
+var cr=l.map(s=>{var days=0,pd=0,amt=0;Object.keys(S.att).forEach(k=>{if(S.att[k][s.id]==='P'){days++;if((S.canteen||{})[k]&&S.canteen[k][s.id]==='paid'){pd++;amt+=cRate(k)}}});var o=cOwed(s.id);return `<tr><td>${esc(s.name)}</td><td>${days}</td><td>${pd}</td><td>${o.length}</td><td>${amt.toFixed(2)}</td><td>${o.reduce((n,k)=>n+cRate(k),0).toFixed(2)}</td></tr>`});
+return `<div class='card'><h2>School fees broadsheet</h2>${table(['Student','Bill GH₵','Paid GH₵','Balance GH₵'],fr)}</div><div class='card'><h2>Canteen broadsheet</h2>${table(['Student','Days present','Days paid','Days owing','Paid GH₵','Owing GH₵'],cr)}</div>`}
+var bb=broadV;broadV=function(){return bb()+moneyBroad()};
+if(document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty('--wm','url('+document.getElementById('lg').src+')');
 load();ensure();if(!S.logo)S.logo=document.getElementById('lg').src;render();
 </script>
 <script>
