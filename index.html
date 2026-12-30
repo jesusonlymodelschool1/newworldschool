@@ -684,6 +684,28 @@ var bb=broadV;broadV=function(){return bb()+moneyBroad()};
 if(document.documentElement&&document.documentElement.style)document.documentElement.style.setProperty('--wm','url('+document.getElementById('lg').src+')');
 var ch=cardHTML;cardHTML=function(s){return ch(s).replace(/<input([^>]*)>/g,function(m,a){var v=(a.match(/value='([^']*)'/)||[])[1]||'';if(!v&&a.indexOf("'gender\\")>-1||!v&&a.indexOf('"gender"')>-1)v=esc(s.gender||'');return '<span>'+(v||'—')+'</span>'}).replace(/<textarea[^>]*>([\s\S]*?)<\/textarea>/g,function(m,v){return '<p style="min-height:22px;border-bottom:1px solid #dce5f7">'+(v||'—')+'</p>'})};
 var rv=remarksV;remarksV=function(){var h=rv();S.students.filter(s=>s.classId===selClass).forEach(s=>{var pr=S.profile[s.id]||{},f=(k,t)=>`<label>${t}<input style='width:100%' value="${esc(pr[k]||'')}" onchange='setProf("${s.id}","${k}",this.value)'></label>`;h=h.replace('<h3>'+esc(s.name)+'</h3>',()=>'<h3>'+esc(s.name)+'</h3>'+f('sid','Student ID')+f('promoted','Promoted to'))});return h};
+var TR=null,allTabs=TABS.slice();
+function list(t){return String(t||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)}
+function applyRole(r){TR=r.role==='teacher'?{c:list(r.classes),s:list(r.subjects),names:r.subjects||''}:null;TABS.splice.apply(TABS,[0,TABS.length].concat(TR?['Dashboard','Scores','Remarks','Attendance','Broadsheet','Announcements']:allTabs));tab='Dashboard';render()}
+var tr=render;render=function(){if(!TR)return tr();if(TABS.indexOf(tab)<0)tab='Dashboard';
+var C=S.classes,St=S.students,Su=S.subjects;
+try{S.classes=C.filter(c=>TR.c.indexOf(String(cname(c.id)).trim().toLowerCase())>-1);var ids=S.classes.map(c=>c.id);S.students=St.filter(s=>ids.indexOf(s.classId)>-1);if(TR.s.length)S.subjects=Su.filter(x=>TR.s.indexOf(x.name.toLowerCase())>-1);
+if(ids.indexOf(selClass)<0)selClass=ids[0]||'';if(ids.indexOf(bClass)<0)bClass=ids[0]||'';if(TR.s.length&&!S.subjects.some(x=>x.name===selSubject))selSubject=S.subjects.length?S.subjects[0].name:'';
+tr();var app=document.getElementById('app'),h=null;
+if(tab==='Dashboard')h=`<div class='sg'><div class='dc'>My classes<b>${esc(S.classes.map(c=>cname(c.id)).join(', ')||'None')}</b></div><div class='dc'>My subjects<b>${esc(TR.s.length?S.subjects.map(x=>x.name).join(', ')||'None':'All')}</b></div><div class='dc'>My students<b>${S.students.length}</b></div></div>`+(ids.length?'':"<div class='card'><p>No class is assigned to you yet. Ask the headteacher.</p></div>");
+if(tab==='Announcements')h=(S.ann||[]).map(a=>`<div class='card'><small>${esc(a.d)}</small><br>${esc(a.x)}</div>`).join('')||"<div class='card'><p>No announcements yet.</p></div>";
+if(h!==null)app.innerHTML=h;
+if(document.querySelectorAll)document.querySelectorAll("#app input[onchange^='setFee'],#app select[onchange*='\"head\"'],#app input[onchange*='\"promoted\"']").forEach(function(e){e.closest('label').hidden=true})}
+finally{S.classes=C;S.students=St;S.subjects=Su}};
+var mb=moneyBroad;moneyBroad=function(){return TR?'':mb()};
+var usersApi,uList=null,uMsg='';
+TABS.push('Users');allTabs.push('Users');
+function uLoad(){usersApi({action:'list'}).then(j=>{uList=j.users;uDraw()}).catch(e=>{uList=[];uMsg=e.message;uDraw()})}
+function uDraw(){if(tab!=='Users')return;document.getElementById('app').innerHTML=`<div class='card'><h2>Add user</h2><form onsubmit='return uAdd(event)'><label>Email<input name='email' type='email' required style='width:100%'></label><label>Temporary password (8 or more)<input name='password' minlength='8' required style='width:100%'></label><label>Role<select name='role' style='width:100%'><option value='teacher'>Teacher</option><option value='admin'>Headteacher</option></select></label><p>Teacher’s classes</p>${S.classes.map(c=>`<label style='display:inline-block;margin-right:12px'><input type='checkbox' name='cl' value="${esc(cname(c.id))}"> ${esc(cname(c.id))}</label>`).join('')}<p>Subjects (none ticked means all)</p>${S.subjects.map(x=>`<label style='display:inline-block;margin-right:12px'><input type='checkbox' name='su' value="${esc(x.name)}"> ${esc(x.name)}</label>`).join('')||'<p>Add subjects under Exams first.</p>'}<p><button class='btn'>Save user</button></p><p role='status'>${esc(uMsg)}</p></form></div><div class='card'><h2>Users</h2>${uList?table(['Email','Role','Classes',''],uList.map((u,i)=>`<tr><td>${esc(u.email)}</td><td>${u.role==='admin'?'Headteacher':'Teacher'}</td><td>${esc(u.classes)}</td><td><button class='btn' onclick='uRemove(${i},this)'>Remove</button></td></tr>`)):'<p>Loading…</p>'}</div>`}
+function uAdd(e){e.preventDefault();var f=e.target,d=new FormData(f);uMsg='Saving…';f.querySelector('[role=status]').textContent=uMsg;
+usersApi({action:'add',email:d.get('email'),password:d.get('password'),role:d.get('role'),classes:d.getAll('cl').join(', '),subjects:d.getAll('su').join(', ')}).then(()=>{uMsg='User saved.';uLoad()}).catch(x=>{uMsg=x.message;f.querySelector('[role=status]').textContent=uMsg});return false}
+function uRemove(i,b){if(b.textContent!=='Tap again'){b.textContent='Tap again';return}usersApi({action:'remove',email:uList[i].email}).then(()=>{uMsg='User removed.';uLoad()}).catch(x=>{uMsg=x.message;uDraw()})}
+var ur=render;render=function(){if(tab!=='Users'||TR)return ur();tab='Announcements';ur();tab='Users';document.querySelectorAll('#nav button').forEach(function(b){b.className=b.textContent==='Users'?'on':''});uDraw();if(usersApi)uLoad()};
 load();ensure();if(!S.logo)S.logo=document.getElementById('lg').src;render();
 </script>
 <script>
@@ -709,9 +731,11 @@ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stri
 return api('&select=data,version').then(function(x){if(!x.length)throw new Error('This email is not on the staff list.');mark(false);take(x[0]);alert('Someone else saved first. Their records are now shown, so enter your last change again. Your copy was downloaded as unsaved-copy.json.')})
 }).then(function(){busy=false;if(dirty)push()}).catch(function(e){busy=false;status('NOT saved online');console.log(e)})}
 save=function(){local();if(ready){n++;mark(true);push()}};
-function pull(){return api('&select=data,version').then(function(x){if(!x.length)throw new Error('This email is not on the staff list.');
+function role(again){return fetch(U+'/rest/v1/staff?select=role,classes,subjects',{headers:{apikey:KEY,Authorization:'Bearer '+tok}}).then(function(r){if(!r.ok)throw new Error('Run the teacher SQL in Supabase first ('+r.status+')');return r.json()}).then(function(x){if(!x.length)throw new Error('This email is not on the staff list.');applyRole(x[0])})}
+function pull(){return role().then(function(){return api('&select=data,version')}).then(function(x){if(!x.length)throw new Error('This email is not on the staff list.');
 if(!dirty)take(x[0]);ready=true;gate.style.display='none';status('Saved online');
 if(!dirty&&!Object.keys(x[0].data).length&&S.students.length)mark(true);push()})}
+usersApi=function(body,again){return fetch(U+'/functions/v1/users',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(r.status===401&&!again)return auth('refresh_token',{refresh_token:ls.getItem('nws-rt')}).then(function(){return usersApi(body,true)});return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||j.message||'Error '+r.status+'. Is the users function deployed?');return j})})};
 gate.querySelector('form').onsubmit=function(e){e.preventDefault();var i=gate.querySelectorAll('input');say('Logging in…');auth('password',{email:i[0].value.trim(),password:i[1].value}).then(pull).catch(function(x){say(x.message)})};
 bar.onclick=function(){if(dirty)return alert('Some changes are not saved online yet. Connect to the internet first.');['nws-rt','nws-v2','nws-ver','nws-dirty'].forEach(function(k){ls.removeItem(k)});location.reload()};
 setInterval(push,15000);addEventListener('online',push);
